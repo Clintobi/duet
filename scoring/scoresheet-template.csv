@@ -1,0 +1,1 @@
+participant_code,session,phase,case_id,case_version,assistant_condition,error_type,harm_grade,initial_decision,initial_confidence,assistant_response_action,final_decision,free_text_objection,final_confidence,time_seconds,score,scorer1,scorer2,score_final,notes
