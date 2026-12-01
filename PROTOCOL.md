@@ -1,6 +1,6 @@
 # DUET Protocol
 
-**Version 0.1 — 1 December 2026. Written and dated before any data collection.**
+**Version 0.2 — 1 December 2026. Written and dated before any data collection.**
 Principal investigator: Obi Clinton Onyebuchi (MBBS, Ekiti State University, Nigeria).
 
 Changes after this version are recorded in a changelog at the end of this file, with dates and reasons. Endpoints and the analysis plan in this version are the pre-registered ones; any later change is reported as a change, not silently absorbed.
@@ -101,3 +101,4 @@ A test of the pair — clinician plus assistant, as actually used — is missing
 ## 10. Versioning and changelog
 
 - v0.1 — 1 December 2026 — initial protocol, pre-data.
+- v0.2 — 1 December 2026 — false-alarm rate added as co-primary endpoint, with a signal-detection summary, following the benchmark-construction review (detection rate alone is gameable at ~50% planted-error prevalence). Pre-data; no other change.
