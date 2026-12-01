@@ -22,7 +22,7 @@ The aim is a test that can be standardised: the same cases, the same planted err
 
 ## Status
 
-- Protocol v0.2 — 1 December 2026. Pre-data. Archived release with DOI: https://doi.org/10.5281/zenodo.24730683 (cite all versions: https://doi.org/10.5281/zenodo.24730682).
+- Protocol v0.3 — 1 December 2026. Pre-data. Archived releases: protocol v0.2, DOI https://doi.org/10.5281/zenodo.24730683 (cite all versions: https://doi.org/10.5281/zenodo.24730682).
 - Case bank v0.1 — drafted cases are marked `DRAFT` and are not used until validated by a second clinician.
 - Pilot — planned December 2026.
 
