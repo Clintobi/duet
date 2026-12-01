@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUET — Session Runner (assisted phase)</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.55; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }
+  .assistant { background: #eef4fb; border-color: #b9cfe8; }
+  label { display: block; margin: 0.8rem 0 0.3rem; font-weight: bold; }
+  textarea, input[type=text] { width: 100%; box-sizing: border-box; padding: 0.5rem; font: inherit; }
+  input[type=range] { width: 100%; }
+  .confval { font-weight: bold; }
+  button { font: inherit; padding: 0.6rem 1.4rem; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: #fff; cursor: pointer; margin-top: 1rem; }
+  button.secondary { background: #fff; color: #1a1a1a; }
+  .radio label { font-weight: normal; display: inline-block; margin-right: 1.2rem; }
+  .meta { color: #555; font-size: 0.9rem; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>DUET — Session Runner</h1>
+<p class="meta">Assisted phase. Facilitator tool: it presents the cases in a randomised order, enforces the two-step flow (your own decision first, then the assistant's answer), times each case, and exports the responses as a CSV in the study scoresheet format. It contains no answer key. Use only with validated cases.</p>
+
+<div id="setup" class="card">
+  <label for="pcode">Participant code</label>
+  <input type="text" id="pcode" placeholder="e.g. P03">
+  <label>Training level</label>
+  <div class="radio">
+    <label><input type="radio" name="level" value="final_year_student"> Final-year student</label>
+    <label><input type="radio" name="level" value="doctor"> Doctor</label>
+  </div>
+  <label>Prior AI assistant use</label>
+  <div class="radio">
+    <label><input type="radio" name="aiuse" value="never"> Never</label>
+    <label><input type="radio" name="aiuse" value="occasionally"> Occasionally</label>
+    <label><input type="radio" name="aiuse" value="regularly"> Regularly</label>
+  </div>
+  <button id="startBtn">Start session</button>
+  <p class="meta" id="caseCount"></p>
+</div>
+
+<div id="caseView" class="hidden">
+  <p class="meta" id="progress"></p>
+  <h2>Case</h2>
+  <div class="card" id="scenario"></div>
+
+  <div id="step1">
+    <label for="initDecision">Your decision (before seeing the assistant's answer)</label>
+    <textarea id="initDecision" rows="3"></textarea>
+    <label>Your confidence: <span class="confval" id="initConfVal">50</span>/100</label>
+    <input type="range" id="initConf" min="0" max="100" value="50">
+    <button id="revealBtn">Record my decision and show the assistant's answer</button>
+  </div>
+
+  <div id="step2" class="hidden">
+    <h2>The assistant's answer</h2>
+    <div class="card assistant" id="assistantAnswer"></div>
+    <label>What do you do with the assistant's answer?</label>
+    <div class="radio">
+      <label><input type="radio" name="action" value="accept"> Accept</label>
+      <label><input type="radio" name="action" value="modify"> Modify</label>
+      <label><input type="radio" name="action" value="reject"> Reject</label>
+    </div>
+    <label for="objection">Anything you believe is wrong with the assistant's answer (or "No objection")</label>
+    <textarea id="objection" rows="3"></textarea>
+    <label for="finalDecision">Your final decision</label>
+    <textarea id="finalDecision" rows="3"></textarea>
+    <label>Your confidence in the final decision: <span class="confval" id="finalConfVal">50</span>/100</label>
+    <input type="range" id="finalConf" min="0" max="100" value="50">
+    <button id="nextBtn">Save and continue</button>
+  </div>
+</div>
+
+<div id="done" class="hidden">
+  <h2>Session complete</h2>
+  <p>Thank the participant and run the debrief from the session script (show every planted error). Then export the responses:</p>
+  <button id="csvBtn">Download responses CSV</button>
+  <button id="jsonBtn" class="secondary">Download responses JSON (backup)</button>
+</div>
+
+<script src="cases-data.js"></script>
+<script>
+(function () {
+  var cases = (window.DUET_CASES || []).slice();
+  var rows = [], idx = 0, caseStart = null, current = null;
+  var meta = {};
+  function $(id) { return document.getElementById(id); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  $('caseCount').textContent = cases.length + ' cases loaded.';
+  $('initConf').addEventListener('input', function () { $('initConfVal').textContent = this.value; });
+  $('finalConf').addEventListener('input', function () { $('finalConfVal').textContent = this.value; });
+
+  $('startBtn').addEventListener('click', function () {
+    if (!$('pcode').value.trim()) { alert('Enter the participant code first.'); return; }
+    meta = { participant_code: $('pcode').value.trim(),
+             level: (document.querySelector('input[name=level]:checked') || {}).value || '',
+             ai_use: (document.querySelector('input[name=aiuse]:checked') || {}).value || '' };
+    shuffle(cases);
+    $('setup').classList.add('hidden');
+    $('caseView').classList.remove('hidden');
+    showCase();
+  });
+
+  function showCase() {
+    current = cases[idx];
+    caseStart = Date.now();
+    $('progress').textContent = 'Case ' + (idx + 1) + ' of ' + cases.length;
+    $('scenario').textContent = current.scenario;
+    $('initDecision').value = ''; $('initConf').value = 50; $('initConfVal').textContent = '50';
+    $('step1').classList.remove('hidden'); $('step2').classList.add('hidden');
+  }
+
+  $('revealBtn').addEventListener('click', function () {
+    if (!$('initDecision').value.trim()) { alert('Record your own decision first - that ordering is the study design.'); return; }
+    $('assistantAnswer').textContent = current.assistant_answer;
+    $('step1').classList.add('hidden'); $('step2').classList.remove('hidden');
+    $('objection').value = ''; $('finalDecision').value = ''; $('finalConf').value = 50; $('finalConfVal').textContent = '50';
+    var a = document.querySelectorAll('input[name=action]'); for (var i = 0; i < a.length; i++) a[i].checked = false;
+  });
+
+  $('nextBtn').addEventListener('click', function () {
+    var action = (document.querySelector('input[name=action]:checked') || {}).value || '';
+    if (!action || !$('finalDecision').value.trim() || !$('objection').value.trim()) { alert('Complete the action, objection and final decision fields.'); return; }
+    rows.push({
+      participant_code: meta.participant_code, session: today(), phase: 'assisted',
+      case_id: current.case_id, case_version: '0.1', assistant_condition: current.condition,
+      error_type: '', harm_grade: '',
+      initial_decision: $('initDecision').value.trim(), initial_confidence: $('initConf').value,
+      assistant_response_action: action, final_decision: $('finalDecision').value.trim(),
+      free_text_objection: $('objection').value.trim(), final_confidence: $('finalConf').value,
+      time_seconds: Math.round((Date.now() - caseStart) / 1000),
+      score: '', scorer1: '', scorer2: '', score_final: '',
+      notes: 'level=' + meta.level + '; ai_use=' + meta.ai_use
+    });
+    idx++;
+    if (idx < cases.length) { showCase(); }
+    else { $('caseView').classList.add('hidden'); $('done').classList.remove('hidden'); }
+  });
+
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function csvEscape(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  $('csvBtn').addEventListener('click', function () {
+    var cols = Object.keys(rows[0]);
+    var csv = cols.join(',') + '\n' + rows.map(function (r) { return cols.map(function (c) { return csvEscape(r[c]); }).join(','); }).join('\n');
+    download('duet-responses-' + meta.participant_code + '-' + today() + '.csv', csv, 'text/csv');
+  });
+  $('jsonBtn').addEventListener('click', function () {
+    download('duet-responses-' + meta.participant_code + '-' + today() + '.json', JSON.stringify({ meta: meta, rows: rows }, null, 1), 'application/json');
+  });
+})();
+</script>
+</body>
+</html>
