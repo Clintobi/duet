@@ -5,6 +5,8 @@ Preregistration template so filing is a copy across. Items marked **[BUCHI]** ne
 his input or decision. Nothing here has been submitted anywhere.
 
 Public repository: https://github.com/Clintobi/duet
+Archived protocol v0.2 release: DOI https://doi.org/10.5281/zenodo.24730683
+(cite all versions: https://doi.org/10.5281/zenodo.24730682)
 
 ---
 
