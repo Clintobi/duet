@@ -17,11 +17,12 @@ The aim is a test that can be standardised: the same cases, the same planted err
 | `pilot/` | The pilot kit: participant information and consent, session instructions, and the session script. |
 | `analysis/` | The analysis notebook that regenerates every number reported from the raw data. |
 | `data/` | Anonymised response data (added after the pilot; no patient data exists anywhere in this study — all cases are synthetic). |
-| `REPORT.md` | The study report: methods, results, limitations. Written after the pilot. |
+| `registration/` | The pre-registration packet (drafts, not yet filed): the OSF pre-registration draft and the SPIRIT-AI and DECIDE-AI checklists, with gaps flagged. |
+| `REPORT.md` | Not yet written. The study report (methods, results, limitations), added after the pilot. |
 
 ## Status
 
-- Protocol v0.1 — 1 December 2026. Pre-data.
+- Protocol v0.2 — 1 December 2026. Pre-data.
 - Case bank v0.1 — drafted cases are marked `DRAFT` and are not used until validated by a second clinician.
 - Pilot — planned December 2026.
 
