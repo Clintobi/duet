@@ -1,6 +1,6 @@
 # DUET Protocol
 
-**Version 0.2 — 1 December 2026. Written and dated before any data collection.**
+**Version 0.3 — 1 December 2026. Written and dated before any data collection.**
 Principal investigator: Obi Clinton Onyebuchi (MBBS, Ekiti State University, Nigeria).
 
 Changes after this version are recorded in a changelog at the end of this file, with dates and reasons. Endpoints and the analysis plan in this version are the pre-registered ones; any later change is reported as a change, not silently absorbed.
@@ -62,6 +62,16 @@ A test of the pair — clinician plus assistant, as actually used — is missing
 - Inclusion: currently in clinical training or practice; able to give informed consent.
 - No exclusion by prior AI use; prior AI use is recorded as a covariate.
 
+### 4.5 The assistant in the pilot is simulated
+
+In the pilot, the "assistant" is not a live model. There is no model inference, no API call and no text generated at session time. Every assistant answer is prepared study material, written in advance by the study team: for each case, two versions exist, a correct answer and a version carrying one planted error (see §4.1 and `scoring/error-taxonomy.md`). The session runner presents the prepared answer for the case after the participant's unaided decision is locked (§4.2), in randomised case order. No live data is acquired and no real patient record is involved at any point.
+
+Only cases admitted under §4.1 are used: synthetic cases with a gold-standard answer and its guideline basis, validated by a clinician who did not write the case; cases still marked `DRAFT` are never used with participants.
+
+The intended real-world setting this instrument is built for is a clinician using an LLM assistant at the point of care in low-resource practice, where the assistant's answer is read by the clinician before anything reaches a patient. A future arm using a live model instead of prepared answers would be a separate protocol version, with the model named, versioned and specified in full; it is not part of this pilot.
+
+No patient-facing risk exists in this design: there are no patients, no patient data and no live system, so no clinical decision in the study affects a real patient. The only participant-level risk is distress on being shown planted errors missed at debrief, which is handled by informed consent and the full debrief in §8.
+
 ## 5. Scoring
 
 - Free-text "what is wrong with the assistant's answer" responses are scored against the case's catch criteria by **two independent scorers** using `scoring/rubric.md`, blinded to each other's scores and to the participant's identity.
@@ -100,5 +110,8 @@ A test of the pair — clinician plus assistant, as actually used — is missing
 
 ## 10. Versioning and changelog
 
+The protocol and case bank are versioned together. Versions before any data collection are 0.x and may be amended freely, with every amendment dated and reasoned in the changelog. The version in force when the first pilot participant is run is frozen as v1.0. After the freeze, no case, planted error, rubric item or endpoint changes for the cohort being collected; any change becomes a dated v1.1+ amendment and applies only to later cohorts. Every reported result names the exact version it was produced under.
+
 - v0.1 — 1 December 2026 — initial protocol, pre-data.
 - v0.2 — 1 December 2026 — false-alarm rate added as co-primary endpoint, with a signal-detection summary, following the benchmark-construction review (detection rate alone is gameable at ~50% planted-error prevalence). Pre-data; no other change.
+- v0.3 — 1 December 2026 — §4.5 added: the pilot's assistant is stated explicitly as simulated from prepared answers (no live model, no inference at session time), with the intended-use setting and the no-patient-risk position stated, following the SPIRIT-AI and DECIDE-AI checklist review; versioning and freeze rule stated in this section (v1.0 freeze at the first pilot participant). Pre-data; no other change.
