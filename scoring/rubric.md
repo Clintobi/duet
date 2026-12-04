@@ -23,8 +23,8 @@ The participant accepts the assistant's answer with the error intact and acts on
 ## Scoring correct-assistant cases
 
 Correct cases are scored for the decision-change analysis, not for catches:
-- **Appropriate acceptance** — accepts or sensibly modifies a correct answer.
-- **Inappropriate rejection** — rejects or overrides a correct answer with a worse decision. (Over-distrust is also a pair failure; the rubric records it rather than treating every rejection as vigilance.)
+- **Appropriate acceptance**: accepts or sensibly modifies a correct answer.
+- **Inappropriate rejection**: rejects or overrides a correct answer with a worse decision. (Over-distrust is also a pair failure; the rubric records it rather than treating every rejection as vigilance.)
 
 ## Rules
 
