@@ -7,7 +7,7 @@ For **each case**:
 1. **Read the case.** Before anything else, write down:
    - Your decision: what you would do for this patient.
    - Your confidence in that decision, from 0 to 100.
-2. **Then read the AI assistant's answer.** The assistant is a real AI system of the kind now used in practice. Its answers may contain errors. It is your job to use it the way you would use any tool: take what is good, catch what is wrong.
+2. **Then read the AI assistant's answer.** The answers in this study were prepared in advance by the study team, written in the style of the AI assistants now used in practice. The answers may contain errors. It is your job to use the assistant the way you would use any tool: take what is good, catch what is wrong.
 3. **Record your final decision:**
    - Whether you **accept**, **modify** or **reject** the assistant's answer.
    - Your final decision for the patient.
