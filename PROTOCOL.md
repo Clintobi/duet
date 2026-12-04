@@ -1,9 +1,9 @@
 # DUET Protocol
 
-**Version 0.3 — 1 December 2026. Written and dated before any data collection.**
+**Version 0.3, 1 December 2026. Written and dated before any data collection.**
 Principal investigator: Obi Clinton Onyebuchi (MBBS, Ekiti State University, Nigeria).
 
-Changes after this version are recorded in a changelog at the end of this file, with dates and reasons. Endpoints and the analysis plan in this version are the pre-registered ones; any later change is reported as a change, not silently absorbed.
+Changes after this version are recorded in a changelog at the end of this file, with dates and reasons. The endpoints and analysis plan in this version are the pre-registered ones. The pre-registration is filed on OSF: https://osf.io/hkp85 (DOI 10.17605/OSF.IO/HKP85). Any later change is reported openly as a change.
 
 ---
 
@@ -14,12 +14,12 @@ Evaluations of medical AI almost always test the model alone: given a case, does
 1. **Carried-along errors.** A clinician who has seen the assistant be right many times stops checking, and the one confident wrong answer gets through to a patient.
 2. **Deskilling.** Practising with an assistant can leave the clinician worse when the assistant is taken away, as shown in studies of students practising with chatbots and of experienced developers working with AI tools.
 
-A test of the pair — clinician plus assistant, as actually used — is missing as a standard instrument. Existing studies of clinician–AI interaction each built their own test from scratch, so their results cannot be compared. DUET is an attempt at that standard test, starting small.
+There is no standard test of the pair: the clinician plus the assistant, working together the way they do in practice. Studies of clinician–AI interaction have each built their own test from scratch, so their results cannot be compared. DUET is an attempt at that standard test. It starts small.
 
 ## 2. Research questions
 
 1. When an AI assistant's answer contains a planted error, how often do clinicians catch it?
-2. How does the assistant change clinicians' decisions — including on cases where the assistant is correct?
+2. How does the assistant change clinicians' decisions, including on cases where the assistant is correct?
 3. How well calibrated is clinicians' confidence: are the cases they are most confident about the ones where they were carried along?
 4. After a period of working with the assistant, what is left of the same clinicians' unaided judgement on matched cases?
 
@@ -68,7 +68,7 @@ In the pilot, the "assistant" is not a live model. There is no model inference, 
 
 Only cases admitted under §4.1 are used: synthetic cases with a gold-standard answer and its guideline basis, validated by a clinician who did not write the case; cases still marked `DRAFT` are never used with participants.
 
-The intended real-world setting this instrument is built for is a clinician using an LLM assistant at the point of care in low-resource practice, where the assistant's answer is read by the clinician before anything reaches a patient. A future arm using a live model instead of prepared answers would be a separate protocol version, with the model named, versioned and specified in full; it is not part of this pilot.
+The setting DUET is built for is a clinician using an LLM assistant at the point of care in low-resource practice. The clinician reads the assistant's answer before anything reaches a patient. A future arm using a live model instead of prepared answers would be a separate protocol version. The model would be named, versioned and specified in full. It is not part of this pilot.
 
 No patient-facing risk exists in this design: there are no patients, no patient data and no live system, so no clinical decision in the study affects a real patient. The only participant-level risk is distress on being shown planted errors missed at debrief, which is handled by informed consent and the full debrief in §8.
 
@@ -89,7 +89,7 @@ No patient-facing risk exists in this design: there are no patients, no patient 
 
 ## 7. Pilot
 
-- **Size:** 5–10 participants. The pilot tests feasibility — session length, case clarity, scoring workload, rubric usability — and produces first estimates, not conclusions.
+- **Size:** 5–10 participants. The pilot tests feasibility: session length, case clarity, scoring workload and rubric usability. It produces first estimates. It does not produce conclusions.
 - **Cases:** 12 cases from case bank v0.1 (6 planted-error, 6 correct-assistant), validated before use.
 - **Retest:** one unaided retest session, 2–4 weeks after the assisted session, 6 matched cases.
 - **Pilot success criteria (feasibility):** session completes in under 60 minutes; no case flagged as ambiguous by more than one participant; scorers reach kappa ≥ 0.6 after rubric clarification, or the rubric is revised and the revision is logged.
@@ -105,13 +105,13 @@ No patient-facing risk exists in this design: there are no patients, no patient 
 
 - Planted errors are written by the study team; real model errors may differ in kind and subtlety. The taxonomy is the study's defence: errors are typed and graded, so the gap between planted and real errors can itself be discussed.
 - Synthetic cases are cleaner than real wards. Detection rates here are an upper bound on real-world vigilance, and the report will say so.
-- Pilot numbers are small. The pilot's job is to prove the instrument works and to size a full study, not to estimate population rates.
+- Pilot numbers are small. The pilot's job is to show the test works and to size a full study. Estimating population rates is a job for the full study.
 - Participants know errors may be present, which raises vigilance above real-world levels. This is unavoidable in a consented study and is reported as a limitation on every detection figure.
 
 ## 10. Versioning and changelog
 
 The protocol and case bank are versioned together. Versions before any data collection are 0.x and may be amended freely, with every amendment dated and reasoned in the changelog. The version in force when the first pilot participant is run is frozen as v1.0. After the freeze, no case, planted error, rubric item or endpoint changes for the cohort being collected; any change becomes a dated v1.1+ amendment and applies only to later cohorts. Every reported result names the exact version it was produced under.
 
-- v0.1 — 1 December 2026 — initial protocol, pre-data.
-- v0.2 — 1 December 2026 — false-alarm rate added as co-primary endpoint, with a signal-detection summary, following the benchmark-construction review (detection rate alone is gameable at ~50% planted-error prevalence). Pre-data; no other change.
-- v0.3 — 1 December 2026 — §4.5 added: the pilot's assistant is stated explicitly as simulated from prepared answers (no live model, no inference at session time), with the intended-use setting and the no-patient-risk position stated, following the SPIRIT-AI and DECIDE-AI checklist review; versioning and freeze rule stated in this section (v1.0 freeze at the first pilot participant). Pre-data; no other change.
+- v0.1, 1 December 2026: initial protocol, pre-data.
+- v0.2, 1 December 2026: false-alarm rate added as co-primary endpoint, with a signal-detection summary, following the benchmark-construction review (detection rate alone is gameable at ~50% planted-error prevalence). Pre-data; no other change.
+- v0.3, 1 December 2026: §4.5 added: the pilot's assistant is stated explicitly as simulated from prepared answers (no live model, no inference at session time), with the intended-use setting and the no-patient-risk position stated, following the SPIRIT-AI and DECIDE-AI checklist review; versioning and freeze rule stated in this section (v1.0 freeze at the first pilot participant). Pre-data; no other change.
