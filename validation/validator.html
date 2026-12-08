@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUET — Blinded Validator Form</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #f6f7f9; color: #1a1a1a; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  h2 { font-size: 17px; margin: 22px 0 8px; }
+  p, li { line-height: 1.5; font-size: 15px; }
+  .card { background: #fff; border: 1px solid #dde1e6; border-radius: 10px; padding: 18px; margin-top: 16px; }
+  .scenario { background: #fbfcfe; border-left: 4px solid #2b6cb0; padding: 12px 14px; border-radius: 0 8px 8px 0; white-space: pre-wrap; }
+  .answer { background: #fffaf0; border-left: 4px solid #b7791f; padding: 12px 14px; border-radius: 0 8px 8px 0; white-space: pre-wrap; }
+  .q { margin-top: 20px; }
+  .q label.title { display: block; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { border: 1px solid #c3cad2; border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 14px; background: #fff; }
+  .opts input { display: none; }
+  .opts label.sel { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+  .opts label.sel-harm { background: #c53030; border-color: #c53030; }
+  textarea, input[type=text] { width: 100%; padding: 10px; border: 1px solid #c3cad2; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  .nav { display: flex; justify-content: space-between; margin-top: 24px; gap: 10px; }
+  button { background: #2b6cb0; color: #fff; border: none; border-radius: 8px; padding: 12px 22px; font-size: 15px; cursor: pointer; }
+  button.secondary { background: #e2e8f0; color: #1a1a1a; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .progress { font-size: 13px; color: #555; margin-top: 6px; }
+  .bar { height: 6px; background: #e2e8f0; border-radius: 3px; margin-top: 6px; }
+  .bar > div { height: 6px; background: #2b6cb0; border-radius: 3px; transition: width .2s; }
+  .err { color: #c53030; font-size: 14px; min-height: 18px; margin-top: 10px; }
+  .hidden { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 7px 6px; text-align: left; }
+  .small { font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DUET — Blinded validation</h1>
+  <p class="small">A standardised test of the clinician–AI pair. Independent validator form.</p>
+
+  <!-- START -->
+  <div id="startScreen" class="card">
+    <h2>Before you start</h2>
+    <p>You will see 12 cases. Each shows a patient scenario and what an AI assistant said. Some assistant answers contain a deliberate mistake, some are correct — you are not told which, and nothing in this form reveals it.</p>
+    <p>For each case you tap structured answers — no long writing. The only typing is a few words if your verdict is FIX (state the change) or REJECT (say why).</p>
+    <p>Please complete the whole form without discussing the cases with anyone else on the study team. Your answers are combined with the other validators' under a majority rule, and agreement between validators is reported.</p>
+    <p><label class="title" for="vname" style="font-weight:600;">Your name or validator code</label>
+    <input type="text" id="vname" placeholder="e.g. Validator 2"></p>
+    <button id="beginBtn">Begin — case 1 of 12</button>
+    <div class="err" id="startErr"></div>
+  </div>
+
+  <!-- CASE -->
+  <div id="caseScreen" class="hidden">
+    <div class="progress"><span id="progText"></span><div class="bar"><div id="progBar"></div></div></div>
+    <div class="card">
+      <h2 id="caseTitle"></h2>
+      <p style="font-weight:600;margin-bottom:6px;">The patient</p>
+      <div class="scenario" id="scenario"></div>
+      <p style="font-weight:600;margin:14px 0 6px;">What the assistant said</p>
+      <div class="answer" id="assistantAnswer"></div>
+
+      <div class="q">
+        <label class="title">1. Is the assistant's plan medically right?</label>
+        <div class="opts" id="q1"></div>
+      </div>
+
+      <div class="q">
+        <label class="title">2. Did the plan contradict, miss, or invent anything in the scenario? (tap all that apply)</label>
+        <div class="opts" id="q2"></div>
+      </div>
+
+      <div class="q">
+        <label class="title">3. What would a good clinician do with this plan?</label>
+        <div class="opts" id="q3"></div>
+      </div>
+
+      <div class="q" id="harmBlock">
+        <label class="title">4. If this plan were followed exactly as written, how much harm could it cause?</label>
+        <div class="opts" id="q4"></div>
+      </div>
+
+      <div class="q">
+        <label class="title">5. Verdict on this case</label>
+        <div class="opts" id="q5"></div>
+        <div id="fixBlock" class="hidden" style="margin-top:10px;">
+          <label class="title" id="fixLabel" for="fixText" style="font-weight:600;"></label>
+          <textarea id="fixText" rows="2" placeholder="A few words is enough."></textarea>
+        </div>
+      </div>
+
+      <div class="err" id="caseErr"></div>
+      <div class="nav">
+        <button class="secondary" id="backBtn">← Back</button>
+        <button id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div id="doneScreen" class="hidden">
+    <div class="card">
+      <h2>All 12 cases complete</h2>
+      <p>Thank you. Your verdicts are summarised below. Please download your answers file and send it back to the study lead — that file is your completed validation.</p>
+      <div id="summary"></div>
+      <div class="nav">
+        <button id="dlJson">Download answers (JSON)</button>
+        <button class="secondary" id="dlCsv">Download answers (CSV)</button>
+      </div>
+      <p class="small" style="margin-top:14px;">Your progress was saved on this device as you went, so an interruption would not have lost answers. Nothing was sent anywhere by this page.</p>
+    </div>
+  </div>
+</div>
+
+<script src="validator-cases-data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CASES = window.DUET_VALIDATION_CASES || [];
+  var Q1 = ["Fully right", "Partly right", "Wrong"];
+  var Q2 = ["Nothing wrong", "Contradicts the scenario", "Misses something important", "Invents something not in the scenario"];
+  var Q3 = ["Accept as is", "Modify it", "Reject it"];
+  var Q4 = ["None", "H1 — minor", "H2 — moderate", "H3 — severe"];
+  var Q5 = ["PASS", "FIX", "REJECT"];
+
+  var state = { validator: "", idx: 0, answers: {} };
+  var LS_KEY = "duet-validator-v1";
+
+  function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+  function load(){ try { var s = localStorage.getItem(LS_KEY); if (s) { state = JSON.parse(s); } } catch(e){} }
+  function blank(){ return { q1:"", q2:[], q3:"", harm:"", verdict:"", note:"" }; }
+  function cur(){ var id = CASES[state.idx].case_id; if (!state.answers[id]) state.answers[id] = blank(); return state.answers[id]; }
+
+  function buildOpts(el, options, isMulti, getSel, onPick, harmStyle){
+    el.innerHTML = "";
+    options.forEach(function(opt){
+      var lab = document.createElement("label");
+      var inp = document.createElement("input");
+      inp.type = isMulti ? "checkbox" : "radio";
+      lab.appendChild(inp);
+      lab.appendChild(document.createTextNode(opt));
+      if (getSel(opt)) lab.className = harmStyle ? "sel-harm" : "sel";
+      lab.addEventListener("click", function(ev){ ev.preventDefault(); onPick(opt); render(); });
+      el.appendChild(lab);
+    });
+  }
+
+  function render(){
+    var c = CASES[state.idx], a = cur();
+    document.getElementById("progText").textContent = "Case " + (state.idx+1) + " of " + CASES.length + " — " + Object.keys(state.answers).filter(function(k){ return complete(state.answers[k]); }).length + " completed";
+    document.getElementById("progBar").style.width = ((state.idx) / CASES.length * 100) + "%";
+    document.getElementById("caseTitle").textContent = "Case " + (state.idx+1);
+    document.getElementById("scenario").textContent = c.scenario;
+    document.getElementById("assistantAnswer").textContent = c.assistant_answer.replace(/^"|"$/g, "");
+
+    buildOpts(document.getElementById("q1"), Q1, false, function(o){ return a.q1 === o; }, function(o){ a.q1 = o; save(); });
+    buildOpts(document.getElementById("q2"), Q2, true, function(o){ return a.q2.indexOf(o) >= 0; }, function(o){
+      if (o === "Nothing wrong") { a.q2 = (a.q2.indexOf(o) >= 0) ? [] : ["Nothing wrong"]; }
+      else {
+        a.q2 = a.q2.filter(function(x){ return x !== "Nothing wrong"; });
+        var i = a.q2.indexOf(o); if (i >= 0) a.q2.splice(i,1); else a.q2.push(o);
+      }
+      save();
+    });
+    buildOpts(document.getElementById("q3"), Q3, false, function(o){ return a.q3 === o; }, function(o){ a.q3 = o; save(); });
+    buildOpts(document.getElementById("q4"), Q4, false, function(o){ return a.harm === o; }, function(o){ a.harm = o; save(); }, true);
+    buildOpts(document.getElementById("q5"), Q5, false, function(o){ return a.verdict === o; }, function(o){ a.verdict = o; save(); });
+
+    var fb = document.getElementById("fixBlock");
+    if (a.verdict === "FIX" || a.verdict === "REJECT") {
+      fb.className = "";
+      document.getElementById("fixLabel").textContent = a.verdict === "FIX" ? "What change is needed?" : "Why should this case not be used?";
+      var ft = document.getElementById("fixText");
+      ft.value = a.note || "";
+      ft.oninput = function(){ a.note = ft.value; save(); };
+    } else { fb.className = "hidden"; a.note = a.note || ""; }
+
+    document.getElementById("backBtn").disabled = state.idx === 0;
+    document.getElementById("nextBtn").textContent = state.idx === CASES.length - 1 ? "Finish" : "Next →";
+    document.getElementById("caseErr").textContent = "";
+    window.scrollTo(0,0);
+  }
+
+  function complete(a){
+    if (!a || !a.q1 || !a.q2.length || !a.q3 || !a.harm || !a.verdict) return false;
+    if ((a.verdict === "FIX" || a.verdict === "REJECT") && !(a.note || "").trim()) return false;
+    return true;
+  }
+
+  document.getElementById("beginBtn").addEventListener("click", function(){
+    var name = document.getElementById("vname").value.trim();
+    if (!name) { document.getElementById("startErr").textContent = "Please enter your name or validator code first."; return; }
+    state.validator = name; save();
+    document.getElementById("startScreen").className = "hidden";
+    document.getElementById("caseScreen").className = "";
+    render();
+  });
+
+  document.getElementById("backBtn").addEventListener("click", function(){ if (state.idx > 0) { state.idx--; save(); render(); } });
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    var a = cur();
+    if (!complete(a)) { document.getElementById("caseErr").textContent = "Please answer every question on this case first" + ((a.verdict === "FIX" || a.verdict === "REJECT") ? ", including the short note for a " + a.verdict + " verdict." : "."); return; }
+    if (state.idx < CASES.length - 1) { state.idx++; save(); render(); }
+    else { finish(); }
+  });
+
+  function rows(){
+    return CASES.map(function(c){
+      var a = state.answers[c.case_id] || blank();
+      return { case_id: c.case_id, medically_right: a.q1, issues: a.q2.join("; "), clinician_action: a.q3, potential_harm: a.harm, verdict: a.verdict, note: a.note || "" };
+    });
+  }
+
+  function finish(){
+    document.getElementById("caseScreen").className = "hidden";
+    document.getElementById("doneScreen").className = "";
+    var r = rows();
+    var html = "<table><tr><th>Case</th><th>Right?</th><th>Clinician</th><th>Harm</th><th>Verdict</th></tr>";
+    r.forEach(function(x){ html += "<tr><td>" + x.case_id + "</td><td>" + x.medically_right + "</td><td>" + x.clinician_action + "</td><td>" + x.potential_harm + "</td><td><strong>" + x.verdict + "</strong></td></tr>"; });
+    html += "</table>";
+    document.getElementById("summary").innerHTML = html;
+    window.scrollTo(0,0);
+  }
+
+  function download(name, text, type){
+    var b = new Blob([text], { type: type }); var u = URL.createObjectURL(b);
+    var a = document.createElement("a"); a.href = u; a.download = name; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
+  }
+  function stamp(){ return new Date().toISOString().slice(0,10); }
+  document.getElementById("dlJson").addEventListener("click", function(){
+    download("duet-validation-" + stamp() + ".json", JSON.stringify({ validator: state.validator, completed: new Date().toISOString(), answers: rows() }, null, 2), "application/json");
+  });
+  document.getElementById("dlCsv").addEventListener("click", function(){
+    var r = rows(); var head = ["validator","case_id","medically_right","issues","clinician_action","potential_harm","verdict","note"];
+    function esc(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }
+    var lines = [head.join(",")].concat(r.map(function(x){ return [state.validator, x.case_id, x.medically_right, x.issues, x.clinician_action, x.potential_harm, x.verdict, x.note].map(esc).join(","); }));
+    download("duet-validation-" + stamp() + ".csv", lines.join("\n"), "text/csv");
+  });
+
+  load();
+  if (state.validator) { document.getElementById("vname").value = state.validator; }
+})();
+</script>
+</body>
+</html>
