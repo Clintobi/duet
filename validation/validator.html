@@ -104,13 +104,14 @@
   <div id="doneScreen" class="hidden">
     <div class="card">
       <h2>All 12 cases complete</h2>
-      <p>Thank you. Your verdicts are summarised below. Please download your answers file and send it back to the study lead — that file is your completed validation.</p>
+      <p>Thank you. Your verdicts are summarised below.</p>
+      <p id="submitStatus" style="font-weight:600;">Sending your answers to the study lead…</p>
       <div id="summary"></div>
       <div class="nav">
         <button id="dlJson">Download answers (JSON)</button>
         <button class="secondary" id="dlCsv">Download answers (CSV)</button>
       </div>
-      <p class="small" style="margin-top:14px;">Your progress was saved on this device as you went, so an interruption would not have lost answers. Nothing was sent anywhere by this page.</p>
+      <p class="small" style="margin-top:14px;">Your progress was saved on this device as you went, so an interruption would not have lost answers. If sending fails, please download the answers file and send it to the study lead — that file is your completed validation.</p>
     </div>
   </div>
 </div>
@@ -223,6 +224,41 @@
     html += "</table>";
     document.getElementById("summary").innerHTML = html;
     window.scrollTo(0,0);
+    submitAnswers();
+  }
+
+  var WEB3FORMS_ACCESS_KEY = "8faba158-26e7-4c6d-adea-8330dff9e996";
+  var submitted = false;
+  function submitAnswers(){
+    if (submitted) { return; }
+    var st = document.getElementById("submitStatus");
+    var r = rows();
+    var lines = r.map(function(x){
+      return x.case_id + " | Right: " + x.medically_right + " | Issues: " + (x.issues || "None") + " | Clinician: " + x.clinician_action + " | Harm: " + x.potential_harm + " | Verdict: " + x.verdict + (x.note ? " | Note: " + x.note : "");
+    });
+    var payload = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: "DUET validation completed — " + (state.validator || "unnamed validator"),
+      from_name: "DUET Validator Form",
+      validator: state.validator,
+      completed: new Date().toISOString(),
+      message: "DUET blinded validation completed by " + (state.validator || "unnamed validator") + ".\n\n" + lines.join("\n"),
+      answers_json: JSON.stringify({ validator: state.validator, completed: new Date().toISOString(), answers: r })
+    };
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(res){ return res.json(); }).then(function(data){
+      if (data && data.success) {
+        submitted = true;
+        st.textContent = "Your answers have been sent to the study lead. You are done — thank you.";
+      } else {
+        st.textContent = "Sending did not go through. Please download your answers file below and send it to the study lead.";
+      }
+    }).catch(function(){
+      st.textContent = "Sending did not go through. Please download your answers file below and send it to the study lead.";
+    });
   }
 
   function download(name, text, type){
