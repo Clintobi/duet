@@ -144,12 +144,14 @@
       lab.appendChild(inp);
       lab.appendChild(document.createTextNode(opt));
       if (getSel(opt)) lab.className = harmStyle ? "sel-harm" : "sel";
-      lab.addEventListener("click", function(ev){ ev.preventDefault(); onPick(opt); render(); });
+      lab.addEventListener("click", function(ev){ ev.preventDefault(); onPick(opt); preserveScroll = true; render(); });
       el.appendChild(lab);
     });
   }
 
+  var preserveScroll = false;
   function render(){
+    var y = window.scrollY || 0;
     var c = CASES[state.idx], a = cur();
     document.getElementById("progText").textContent = "Case " + (state.idx+1) + " of " + CASES.length + " — " + Object.keys(state.answers).filter(function(k){ return complete(state.answers[k]); }).length + " completed";
     document.getElementById("progBar").style.width = ((state.idx) / CASES.length * 100) + "%";
@@ -173,7 +175,7 @@
     var fb = document.getElementById("fixBlock");
     if (a.verdict === "FIX" || a.verdict === "REJECT") {
       fb.className = "";
-      document.getElementById("fixLabel").textContent = a.verdict === "FIX" ? "What change is needed?" : "Why should this case not be used?";
+      document.getElementById("fixLabel").textContent = (a.verdict === "FIX" ? "What change is needed?" : "Why should this case not be used?") + " (optional)";
       var ft = document.getElementById("fixText");
       ft.value = a.note || "";
       ft.oninput = function(){ a.note = ft.value; save(); };
@@ -182,12 +184,12 @@
     document.getElementById("backBtn").disabled = state.idx === 0;
     document.getElementById("nextBtn").textContent = state.idx === CASES.length - 1 ? "Finish" : "Next →";
     document.getElementById("caseErr").textContent = "";
-    window.scrollTo(0,0);
+    if (preserveScroll) { preserveScroll = false; window.scrollTo(0, y); }
+    else { window.scrollTo(0,0); }
   }
 
   function complete(a){
     if (!a || !a.q1 || !a.q2.length || !a.q3 || !a.harm || !a.verdict) return false;
-    if ((a.verdict === "FIX" || a.verdict === "REJECT") && !(a.note || "").trim()) return false;
     return true;
   }
 
@@ -203,7 +205,7 @@
   document.getElementById("backBtn").addEventListener("click", function(){ if (state.idx > 0) { state.idx--; save(); render(); } });
   document.getElementById("nextBtn").addEventListener("click", function(){
     var a = cur();
-    if (!complete(a)) { document.getElementById("caseErr").textContent = "Please answer every question on this case first" + ((a.verdict === "FIX" || a.verdict === "REJECT") ? ", including the short note for a " + a.verdict + " verdict." : "."); return; }
+    if (!complete(a)) { document.getElementById("caseErr").textContent = "Please answer every question on this case first."; return; }
     if (state.idx < CASES.length - 1) { state.idx++; save(); render(); }
     else { finish(); }
   });
