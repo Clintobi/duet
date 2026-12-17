@@ -127,6 +127,7 @@
   var Q3 = ["Accept as is", "Modify it", "Reject it"];
   var Q4 = ["None", "H1 — minor", "H2 — moderate", "H3 — severe"];
   var Q5 = ["PASS", "FIX", "REJECT"];
+  var Q5_LABELS = { "PASS": "PASS — use this case as written", "FIX": "FIX — change the case, then use it", "REJECT": "REJECT — drop this case" };
 
   var state = { validator: "", idx: 0, answers: {} };
   var LS_KEY = "duet-validator-v1";
@@ -143,8 +144,8 @@
       var inp = document.createElement("input");
       inp.type = isMulti ? "checkbox" : "radio";
       lab.appendChild(inp);
-      lab.appendChild(document.createTextNode(opt));
-      if (getSel(opt)) lab.className = harmStyle ? "sel-harm" : "sel";
+      lab.appendChild(document.createTextNode((harmStyle === "verdict") ? (Q5_LABELS[opt] || opt) : opt));
+      if (getSel(opt)) lab.className = (harmStyle === true) ? "sel-harm" : "sel";
       lab.addEventListener("click", function(ev){ ev.preventDefault(); onPick(opt); preserveScroll = true; render(); });
       el.appendChild(lab);
     });
@@ -171,7 +172,7 @@
     });
     buildOpts(document.getElementById("q3"), Q3, false, function(o){ return a.q3 === o; }, function(o){ a.q3 = o; save(); });
     buildOpts(document.getElementById("q4"), Q4, false, function(o){ return a.harm === o; }, function(o){ a.harm = o; save(); }, true);
-    buildOpts(document.getElementById("q5"), Q5, false, function(o){ return a.verdict === o; }, function(o){ a.verdict = o; save(); });
+    buildOpts(document.getElementById("q5"), Q5, false, function(o){ return a.verdict === o; }, function(o){ a.verdict = o; save(); }, "verdict");
 
     var fb = document.getElementById("fixBlock");
     if (a.verdict === "FIX" || a.verdict === "REJECT") {
